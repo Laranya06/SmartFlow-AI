@@ -19,7 +19,30 @@ All timestamps use ISO-8601 unless stated otherwise. Distances are kilometres, s
 }
 ```
 
-## 1. Traffic management
+## 1. Authentication
+
+### `POST /api/auth/register`
+Creates a citizen account. The request fields are `name`, `email`, and `password`; passwords must contain 8–128 characters. Email addresses are normalized to lowercase, and `@smartflow.example` addresses are accepted.
+
+```json
+{
+  "name": "New Citizen",
+  "email": "citizen@example.com",
+  "password": "<chosen password>"
+}
+```
+
+Returns an access token and the created user. A duplicate email returns `409`.
+
+### `POST /api/auth/login`
+Accepts `email` and `password` and returns an access token and user profile. Invalid credentials return `401`.
+
+### `GET /api/auth/me`
+Returns the authenticated user's profile. Send the login or registration token as `Authorization: Bearer <access_token>`; the frontend stores this token locally and restores the profile on page load.
+
+The demo traffic operator account uses `operator@smartflow.example`.
+
+## 2. Traffic management
 
 ### `GET /api/cities`
 Returns supported city catalogue.
@@ -97,7 +120,7 @@ Example response:
 }
 ```
 
-## 2. Ambulance priority
+## 3. Ambulance priority
 
 ### `GET /api/ambulance/priority/{cityId}`
 Returns active ambulance priority status.
@@ -134,7 +157,7 @@ Example response:
 { "cityId": "lucknow" }
 ```
 
-## 3. Route planning
+## 4. Route planning
 
 ### `POST /api/routes/plan`
 
@@ -164,7 +187,7 @@ Example response:
 }
 ```
 
-## 4. Weather information
+## 5. Weather information
 
 ### `GET /api/weather/{cityId}`
 
@@ -182,7 +205,7 @@ Example response:
 
 ### `GET /api/weather/{cityId}/warnings`
 
-## 5. Citizen reports
+## 6. Citizen reports
 
 ### `GET /api/reports?cityId={cityId}`
 Returns report feed.
@@ -211,7 +234,7 @@ Example response:
 }
 ```
 
-## 6. Leaderboard
+## 7. Leaderboard
 
 ### `GET /api/leaderboard/{cityId}?period=This%20week`
 
@@ -231,7 +254,7 @@ Example response:
 }
 ```
 
-## 7. Voice assistant
+## 8. Voice assistant
 
 ### `POST /api/voice/query`
 
@@ -260,7 +283,7 @@ Example:
 
 ### `GET /api/voice/status`
 
-## 8. Vehicle detection
+## 9. Vehicle detection
 
 ### `GET /api/detections/latest/{cityId}`
 
@@ -299,3 +322,28 @@ Example:
   ]
 }
 ```
+
+## 10. AI camera monitoring
+
+### `POST /api/detections/camera/upload`
+
+Multipart form fields:
+
+- `file`: MP4 traffic video
+- `cityId`: city identifier, for example `lucknow`
+- `direction`: `North`, `South`, `East`, or `West`
+- `laneCount`: number of lanes to analyze
+
+The response contains a `jobId` and job status.
+
+### Camera job controls
+
+- `GET /api/detections/camera/jobs`
+- `GET /api/detections/camera/jobs/{jobId}`
+- `POST /api/detections/camera/jobs/{jobId}/start`
+- `POST /api/detections/camera/jobs/{jobId}/pause`
+- `POST /api/detections/camera/jobs/{jobId}/resume`
+- `POST /api/detections/camera/jobs/{jobId}/stop`
+- `GET /api/detections/camera/jobs/{jobId}/video`
+
+Processing uses YOLOv8n on CPU and Ultralytics ByteTrack tracking. Completed summaries are stored in the `vehicle_detections` database table.

@@ -18,6 +18,10 @@ dist-ssr
 venv/
 __pycache__/
 *.py[cod]
+backend/smartflow.db
+backend/videos/uploads/*.mp4
+backend/videos/processed/*.mp4
+backend/weights/*.pt
 
 # Editor directories and files
 .vscode/*

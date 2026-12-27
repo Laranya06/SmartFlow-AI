@@ -2,8 +2,14 @@ import { Link, NavLink } from 'react-router-dom'
 import Icon from './Icon.jsx'
 import { navigationItems } from './navigation.js'
 import { INDIAN_ADMIN } from '../data/indianCities.js'
+import { useAuth } from '../contexts/useAuth.js'
 
 export default function Sidebar({ collapsed, onToggleCollapse }) {
+  const { user } = useAuth()
+  const name = user?.name ?? INDIAN_ADMIN.name
+  const initials = user ? name.split(/\s+/).map((part) => part[0]).join('').slice(0, 2).toUpperCase() : INDIAN_ADMIN.initials
+  const role = user ? user.role.toLowerCase().replaceAll('_', ' ') : INDIAN_ADMIN.role
+
   return (
     <aside className="sidebar">
       <Link className="brand" to="/" aria-label="SmartFlow home">
@@ -26,8 +32,8 @@ export default function Sidebar({ collapsed, onToggleCollapse }) {
         <Icon name="chevron" size={15} className="community-arrow" />
       </div>
       <button className="profile-row" type="button">
-        <span className="avatar">{INDIAN_ADMIN.initials}</span>
-        <span className="profile-copy"><strong>{INDIAN_ADMIN.name}</strong><small>{INDIAN_ADMIN.role}</small></span>
+        <span className="avatar">{initials}</span>
+        <span className="profile-copy"><strong>{name}</strong><small>{role}</small></span>
         <Icon name="more" size={18} className="profile-more" />
       </button>
       <button className="collapse-button" onClick={onToggleCollapse} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}><Icon name="chevron" size={16} /></button>

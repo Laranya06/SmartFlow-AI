@@ -9,10 +9,24 @@ export class ApiError extends Error {
   }
 }
 
+function getErrorMessage(data, status) {
+  if (typeof data?.message === 'string') return data.message
+  if (typeof data?.detail === 'string') return data.detail
+  if (Array.isArray(data?.detail)) {
+    return data.detail.map((error) => {
+      const field = Array.isArray(error.loc) ? error.loc.slice(1).join('.') : ''
+      return field ? `${field}: ${error.msg}` : error.msg
+    }).join('; ')
+  }
+  return `SmartFlow API request failed (${status}).`
+}
+
 export async function apiRequest(path, options = {}) {
+  const token = localStorage.getItem('smartflow_access_token')
   const headers = {
     Accept: 'application/json',
-    ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+    ...(!(options.body instanceof FormData) && options.body ? { 'Content-Type': 'application/json' } : {}),
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
     ...options.headers,
   }
   let response
@@ -31,7 +45,7 @@ export async function apiRequest(path, options = {}) {
     }
   }
   if (!response.ok) {
-    throw new ApiError(data?.message || `SmartFlow API request failed (${response.status}).`, response.status, data)
+    throw new ApiError(getErrorMessage(data, response.status), response.status, data)
   }
   return data
 }

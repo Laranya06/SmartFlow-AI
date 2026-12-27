@@ -5,12 +5,17 @@ import { navigationItems } from './navigation.js'
 import { useCity } from '../contexts/CityContext.jsx'
 import { formatIndianDate } from '../data/indianCities.js'
 import { useTrafficSimulation } from '../pages/TrafficSimulator.jsx'
+import { useAuth } from '../contexts/useAuth.js'
+import AuthDialog from './AuthDialog.jsx'
+import './AuthDialog.css'
 
 export default function Header() {
   const [cityOpen, setCityOpen] = useState(false)
   const [notificationsOpen, setNotificationsOpen] = useState(false)
+  const [accountOpen, setAccountOpen] = useState(false)
   const { city, cities, setCity } = useCity()
   const { state: simulation } = useTrafficSimulation()
+  const { user } = useAuth()
   const { pathname } = useLocation()
   const pageTitle = navigationItems.find((item) => item.path === pathname)?.title ?? 'Overview Dashboard'
   const activeAlertCount = Object.values(simulation.proximityAlerts).filter((alert) => alert.active).length
@@ -47,8 +52,11 @@ export default function Header() {
             </div>
           </section>}
         </div>
-        <span className="top-avatar" aria-label="Aarav Sharma">AS</span>
+        <button className="top-avatar" type="button" aria-label={user ? `Account: ${user.name}` : 'Sign in or register'} title={user ? user.name : 'Sign in or register'} onClick={() => setAccountOpen(true)}>
+          {user ? user.name.split(/\s+/).map((part) => part[0]).join('').slice(0, 2).toUpperCase() : 'AS'}
+        </button>
       </div>
+      {accountOpen && <AuthDialog onClose={() => setAccountOpen(false)} />}
     </header>
   )
 }

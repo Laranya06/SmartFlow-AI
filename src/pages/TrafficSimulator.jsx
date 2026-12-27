@@ -1060,6 +1060,20 @@ function reducer(state, action) {
       }
       return addLog(next, `${action.direction} traffic density updated`, `${action.value}% density · ${targetVehicleCount(action.value)} vehicles queued${state.activeDirection === action.direction && state.signalPhase === 'green' && state.mode === 'adaptive' ? ` · green recalculated to ${next.remainingTime}s` : ''}`, 'input')
     }
+    case 'SET_CAMERA_DENSITIES': {
+      const manualDensities = { ...state.manualDensities, ...action.densities }
+      const densities = signalDensitiesForRoads(manualDensities, state.roadNetwork)
+      const activeDirection = state.activeDirection
+      const next = {
+        ...state,
+        manualDensities,
+        densities,
+        remainingTime: state.signalPhase === 'green' && state.mode === 'adaptive' && !state.ambulanceGranted && !state.ambulancePending
+          ? greenDuration(densities[activeDirection])
+          : state.remainingTime,
+      }
+      return addLog(next, 'AI camera density synchronized', `${Object.entries(action.densities).map(([direction, density]) => `${direction} ${density}%`).join(' · ')}`, 'decision')
+    }
     case 'SET_TIME_SCALE': {
       const timeScale = [1, 2, 5].includes(action.value) ? action.value : 1
       if (state.timeScale === timeScale) return state
